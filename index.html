@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For Tiaraa 💖</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+    font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#ffc3a0,#ffafbd,#ffc3f0);
+    overflow-x:hidden;
+    position:relative;
+}
+.card{
+    background: rgba(255,255,255,0.95);
+    padding:40px 30px;
+    border-radius:25px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.15);
+    text-align:center;
+    max-width:400px;
+    width:90%;
+    z-index:10;
+    position:relative;
+}
+h1{font-size:2.5em;color:#ff6b9d;margin-bottom:10px;text-shadow:2px 2px 4px rgba(255,107,157,0.2);}
+.question{font-size:1.3em;color:#555;margin:20px 0;font-weight:500;}
+.countdown{
+    background: linear-gradient(135deg,#ff6b9d,#c44569);
+    color:white;padding:15px;border-radius:15px;margin:25px 0;font-size:1.1em;font-weight:bold;
+    box-shadow:0 5px 15px rgba(196,69,105,0.3);
+}
+.countdown-title{font-size:0.9em;margin-bottom:8px;opacity:0.95;}
+.countdown-timer{font-size:1.4em;letter-spacing:1px;}
+.buttons{display:flex;gap:15px;justify-content:center;margin-top:30px;position:relative;min-height:60px;}
+button{padding:15px 35px;font-size:1.2em;border:none;border-radius:50px;cursor:pointer;font-weight:bold;transition:transform 0.2s,box-shadow 0.2s;box-shadow:0 5px 15px rgba(0,0,0,0.2);}
+button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,0.25);}
+.yes-btn{background:linear-gradient(135deg,#ff6b9d,#ff8fab);color:white;}
+.no-btn{background:linear-gradient(135deg,#e0e0e0,#c0c0c0);color:#666;position:absolute;transition:all 0.3s cubic-bezier(0.68,-0.55,0.265,1.55);}
+.tease-text{color:#ff6b9d;font-size:0.95em;margin-top:15px;font-style:italic;min-height:25px;animation:fadeIn 0.5s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+/* Flower animation */
+.flower{position:fixed;font-size:2em;animation:fall linear forwards;z-index:9998;pointer-events:none;}
+@keyframes fall{0%{transform:translateY(-50px) rotate(0deg);}100%{transform:translateY(110vh) rotate(360deg);}}
+
+/* Video & Popup Overlay */
+.video-overlay,.popup-overlay{display:none;justify-content:center;align-items:center;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;}
+.video-overlay.active,.popup-overlay.active{display:flex;}
+.video-container{max-width:90%;max-height:90%;position:relative;}
+.video-container video{max-width:100%;max-height:90vh;border-radius:15px;}
+
+/* Firework */
+.firework{position:fixed;width:5px;height:5px;border-radius:50%;pointer-events:none;z-index:9998;}
+@keyframes explode{0%{transform:translate(0,0);opacity:1;}100%{transform:translate(var(--x),var(--y));opacity:0;}}
+
+/* Popup */
+.popup{background:white;padding:40px;border-radius:25px;text-align:center;max-width:400px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:popupIn 0.5s cubic-bezier(0.68,-0.55,0.265,1.55);}
+@keyframes popupIn{from{transform:scale(0.5);opacity:0;}to{transform:scale(1);opacity:1;}}
+.popup h2{color:#ff6b9d;font-size:2em;margin-bottom:20px;}
+.popup p{color:#555;font-size:1.2em;line-height:1.6;margin:10px 0;}
+.popup button{margin-top:25px;background:linear-gradient(135deg,#ff6b9d,#ff8fab);color:white;}
+.surprise-msg{background:linear-gradient(135deg,#ffd89b,#ffafcc);color:#c44569;padding:20px;border-radius:15px;margin-top:20px;font-weight:bold;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+</style>
+</head>
+<body>
+
+<div class="card">
+<h1>Tiaraa 💖</h1>
+<p class="question">Will you be my Valentine?</p>
+
+<div class="countdown">
+<div class="countdown-title" id="countdownTitle">Time until Valentine's Day:</div>
+<div class="countdown-timer" id="countdownTimer">00d 00h 00m 00s</div>
+</div>
+
+<div class="buttons">
+<button class="yes-btn" id="yesBtn">YES 💕</button>
+<button class="no-btn" id="noBtn">NO</button>
+</div>
+
+<div class="tease-text" id="teaseText"></div>
+<div class="surprise-msg" id="surpriseMsg" style="display:none;"></div>
+</div>
+
+<div class="video-overlay" id="videoOverlay">
+<div class="video-container">
+<video id="valentineVideo" controls>
+<source src="valentine.mp4" type="video/mp4">
+</video>
+</div>
+</div>
+
+<div class="popup-overlay" id="popupOverlay">
+<div class="popup">
+<h2>Tiaraa 💕</h2>
+<p>You just made my heart smile 🥰</p>
+<p>Happy Valentine's Day 💖</p>
+<button onclick="closePopup()">Close 💝</button>
+</div>
+</div>
+
+<audio id="bgMusic" loop>
+<source src="romantic.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+document.addEventListener("DOMContentLoaded",function(){
+
+let noClickCount=0,musicStarted=false;
+const bgMusic=document.getElementById('bgMusic');
+const yesBtn=document.getElementById('yesBtn');
+const noBtn=document.getElementById('noBtn');
+const teaseText=document.getElementById('teaseText');
+const videoOverlay=document.getElementById('videoOverlay');
+const valentineVideo=document.getElementById('valentineVideo');
+const popupOverlay=document.getElementById('popupOverlay');
+const surpriseMsg=document.getElementById('surpriseMsg');
+const countdownTimer=document.getElementById('countdownTimer');
+const countdownTitle=document.getElementById('countdownTitle');
+
+function startMusic(){if(!musicStarted){bgMusic.volume=0.3;bgMusic.play().catch(e=>console.log(e));musicStarted=true;}}
+
+function isValentinesDay(){const t=new Date();return t.getMonth()===1&&t.getDate()===14;}
+function getNextValentinesDay(){const now=new Date(),y=now.getFullYear();let d=new Date(y,1,14,0,0,0);if(now>d)d=new Date(y+1,1,14,0,0,0);return d;}
+function updateCountdown(){if(isValentinesDay()){countdownTitle.textContent='';countdownTimer.textContent="Happy Valentine's Day, Tiaraa 💖";return;}const now=new Date(),vd=getNextValentinesDay(),diff=vd-now;const days=Math.floor(diff/(1000*60*60*24)),hours=Math.floor((diff%(1000*60*60*24))/(1000*60*60)),minutes=Math.floor((diff%(1000*60*60))/(1000*60)),seconds=Math.floor((diff%(1000*60))/1000);countdownTimer.textContent=`${days}d ${hours}h ${minutes}m ${seconds}s`;}
+updateCountdown();setInterval(updateCountdown,1000);
+
+function moveNoButton(e){
+    e.preventDefault();
+    startMusic();
+    noClickCount++;
+    const messages=["Still trying to say No, Tiaraa? 😌","Come on, you know you want to say YES 💕","The NO button is being shy... 🙈"];
+    if(noClickCount<=3)teaseText.textContent=messages[Math.min(noClickCount-1,messages.length-1)];
+    if(noClickCount>=3){noBtn.style.display='none';teaseText.textContent="Guess YES is the only option now! 😊💖";return;}
+    const card=document.querySelector('.card'),cr=card.getBoundingClientRect(),br=noBtn.getBoundingClientRect();
+    const maxX=cr.width-br.width-20,maxY=100;
+    const x=Math.random()*maxX-maxX/2,y=Math.random()*maxY-50;
+    noBtn.style.transform=`translate(${x}px,${y}px)`;
+}
+
+noBtn.addEventListener('mouseenter',moveNoButton);
+noBtn.addEventListener('click',moveNoButton);
+noBtn.addEventListener('touchstart',moveNoButton);
+
+yesBtn.addEventListener('click', function() {
+    startMusic();
+    if(!isValentinesDay()){
+        surpriseMsg.textContent="This surprise unlocks on Valentine's Day 💝";
+        surpriseMsg.style.display='block';
+        createFlowerShower();
+    } else {
+        bgMusic.volume = 0.15;
+        videoOverlay.classList.add('active');
+
+        // Mute first to allow play on mobile
+        valentineVideo.muted = true;
+        valentineVideo.play().then(()=>{valentineVideo.muted=false;}).catch(err=>console.log(err));
+
+        valentineVideo.onended = function() {
+            videoOverlay.classList.remove('active');
+            createFireworks();
+            setTimeout(()=>popupOverlay.classList.add('active'),1000);
+        };
+    }
+});
+
+function createFlowerShower(){
+    const flowers=['🌸','🌺','🌹','💐','🌷'];
+    for(let i=0;i<30;i++){setTimeout(()=>{
+        const f=document.createElement('div');f.className='flower';f.textContent=flowers[Math.floor(Math.random()*flowers.length)];
+        f.style.left=Math.random()*100+'%';f.style.animationDuration=(Math.random()*3+3)+'s';f.style.animationDelay=(Math.random()*2)+'s';
+        document.body.appendChild(f);
+        setTimeout(()=>f.remove(),8000);
+    },i*100);}
+}
+
+function createFireworks(){
+    const colors=['#ff6b9d','#ffd89b','#c44569','#ffafbd','#ffc3f0'];
+    for(let i=0;i<5;i++){setTimeout(()=>{
+        const x=Math.random()*window.innerWidth,y=Math.random()*window.innerHeight*0.6;
+        for(let j=0;j<30;j++){const p=document.createElement('div');p.className='firework';p.style.left=x+'px';p.style.top=y+'px';
+            p.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];
+            const angle=(Math.PI*2*j)/30,velocity=Math.random()*100+100;
+            p.style.setProperty('--x',Math.cos(angle)*velocity+'px');
+            p.style.setProperty('--y',Math.sin(angle)*velocity+'px');
+            p.style.animation='explode 1s ease-out forwards';
+            document.body.appendChild(p);
+            setTimeout(()=>p.remove(),1000);
+        }
+    },i*400);}
+}
+
+window.closePopup=function(){popupOverlay.classList.remove('active');bgMusic.volume=0.3;}
+document.addEventListener('click',startMusic,{once:true});
+document.addEventListener('touchstart',startMusic,{once:true});
+
+});
+</script>
+</body>
+</html>
